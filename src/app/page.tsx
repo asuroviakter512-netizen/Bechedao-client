@@ -1,5 +1,31 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://bechedao-server.onrender.com/api";
+
+interface Product {
+  _id: string;
+  title: string;
+  description: string;
+  price: number;
+  category: string;
+  condition: string;
+  images: string[];
+  location: string;
+  seller?: {
+    _id: string;
+    name: string;
+  };
+}
+
+interface ProductsResponse {
+  success: boolean;
+  data: Product[];
+}
 
 const categories = [
   { name: "Cars & Vehicles", count: "Explore Vehicles", image: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700" },
@@ -12,46 +38,99 @@ const categories = [
   { name: "Books", count: "Explore Books", image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700" },
 ];
 
-const products = [
-  {
-    id: "toyota-premium-car",
-    name: "Toyota Premium Car",
-    category: "Cars & Vehicles",
-    price: "৳ 18,50,000",
-    location: "Gulshan, Dhaka",
-    condition: "Used",
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700",
-  },
-  {
-    id: "womens-fashion-dress",
-    name: "Women's Fashion Dress",
-    category: "Fashion & Dress",
-    price: "৳ 2,500",
-    location: "Dhanmondi, Dhaka",
-    condition: "New",
-    image: "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=700",
-  },
-  {
-    id: "modern-living-room-sofa",
-    name: "Modern Living Room Sofa",
-    category: "Furniture",
-    price: "৳ 24,500",
-    location: "Mirpur, Dhaka",
-    condition: "Like New",
-    image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=700",
-  },
-  {
-    id: "apple-macbook-laptop",
-    name: "Apple MacBook Laptop",
-    category: "Electronics",
-    price: "৳ 89,000",
-    location: "Uttara, Dhaka",
-    condition: "Used",
-    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=700",
-  },
-];
+function formatPrice(price: number) {
+  return `৳ ${Number(price).toLocaleString("en-BD")}`;
+}
 
-export default function Home() {
+async function getFeaturedProducts(): Promise<Product[]> {
+  try {
+    const response = await fetch(`${API_URL}/products`, {
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      console.error("Products API error:", response.status);
+      return [];
+    }
+
+    const result: ProductsResponse = await response.json();
+
+    if (!result.success || !Array.isArray(result.data)) {
+      console.error("Invalid products API response");
+      return [];
+    }
+
+    return result.data
+      .filter((product) => product._id && product.title)
+      .slice(0, 4);
+  } catch (error) {
+    console.error("Failed to load featured products:", error);
+    return [];
+  }
+}
+
+function FeaturedProductCard({ product }: { product: Product }) {
+  return (
+    <article className="group overflow-hidden rounded-2xl border border-slate-100 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <div className="relative h-56 overflow-hidden bg-slate-100">
+        <div
+          role="img"
+          aria-label={product.title}
+          className="h-full w-full bg-cover bg-center transition duration-500 group-hover:scale-110"
+          style={{
+            backgroundImage: `url("${product.images?.[0] || "https://placehold.co/800x600?text=Bechedaw"}")`,
+          }}
+        />
+
+        <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-emerald-700 shadow">
+          {product.condition}
+        </span>
+      </div>
+
+      <div className="p-5">
+        <p className="text-xs font-bold text-emerald-600">
+          {product.category}
+        </p>
+
+        <h3 className="mt-2 text-lg font-extrabold text-[#102a43]">
+          {product.title}
+        </h3>
+
+        <p className="mt-3 text-xl font-black text-emerald-600">
+          {formatPrice(product.price)}
+        </p>
+
+        <p className="mt-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
+          📍 {product.location}
+        </p>
+
+        <Link
+          href={`/product/${product._id}`}
+          className="mt-4 block w-full rounded-xl border border-emerald-600 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-600 hover:text-white"
+        >
+          View Details →
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function FeaturedFallback() {
+  return (
+    <div className="flex min-h-72 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+      Loading Bechedaw products...
+    </div>
+  );
+}
+
+async function HomeContent() {
+  // Wait for the incoming request before fetching live products.
+  await connection();
+
+  // Fetch products only once for the entire homepage.
+  const products = await getFeaturedProducts();
+  const featuredProduct = products[0];
+
   return (
     <main className="min-h-screen bg-[#f7f9fc] text-[#172033]">
       {/* NAVBAR */}
@@ -135,32 +214,56 @@ export default function Home() {
             </div>
           </div>
 
+          {/* LIVE FEATURED DEAL */}
           <div className="relative mx-auto w-full max-w-lg">
             <div className="rounded-3xl border border-white/10 bg-white/10 p-4 shadow-2xl backdrop-blur">
               <div className="rounded-2xl bg-white p-5 sm:p-7">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-500">FEATURED DEAL</span>
+                  <span className="text-sm font-bold text-slate-500">
+                    FEATURED DEAL
+                  </span>
                   <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
                     Great Deal
                   </span>
                 </div>
 
-                <div
-                  role="img"
-                  aria-label="Featured premium car"
-                  className="my-7 h-56 w-full rounded-2xl bg-cover bg-center"
-                  style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900")' }}
-                />
+                {featuredProduct ? (
+                  <>
+                    <div
+                      role="img"
+                      aria-label={featuredProduct.title}
+                      className="my-7 h-56 w-full rounded-2xl bg-cover bg-center"
+                      style={{
+                        backgroundImage: `url("${featuredProduct.images?.[0] || "https://placehold.co/800x600?text=Bechedaw"}")`,
+                      }}
+                    />
 
-                <h3 className="text-xl font-extrabold text-slate-900">Premium Car</h3>
-                <p className="mt-2 text-sm text-slate-500">Excellent condition · Dhaka</p>
+                    <h3 className="text-xl font-extrabold text-slate-900">
+                      {featuredProduct.title}
+                    </h3>
 
-                <div className="mt-5 flex items-center justify-between gap-3">
-                  <span className="text-2xl font-black text-emerald-600">৳ 18,50,000</span>
-                  <Link href="/product/toyota-premium-car" className="rounded-lg bg-[#102a43] px-4 py-3 text-sm font-bold text-white">
-                    View Deal →
-                  </Link>
-                </div>
+                    <p className="mt-2 text-sm text-slate-500">
+                      {featuredProduct.condition} · {featuredProduct.location}
+                    </p>
+
+                    <div className="mt-5 flex items-center justify-between gap-3">
+                      <span className="text-2xl font-black text-emerald-600">
+                        {formatPrice(featuredProduct.price)}
+                      </span>
+
+                      <Link
+                        href={`/product/${featuredProduct._id}`}
+                        className="rounded-lg bg-[#102a43] px-4 py-3 text-sm font-bold text-white"
+                      >
+                        View Deal →
+                      </Link>
+                    </div>
+                  </>
+                ) : (
+                  <div className="my-7 flex h-56 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                    No featured product available.
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -249,7 +352,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED PRODUCTS */}
+      {/* FEATURED LISTINGS - SAME LIVE API DATA */}
       <section id="products" className="bg-white py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mb-10">
@@ -264,53 +367,28 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {products.map((product) => (
-              <article
-                key={product.id}
-                className="group overflow-hidden rounded-2xl border border-slate-100 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+          {products.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {products.map((product) => (
+                <FeaturedProductCard
+                  key={product._id}
+                  product={product}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl bg-slate-50 px-6 py-12 text-center">
+              <p className="text-slate-600">
+                Featured products are currently unavailable.
+              </p>
+              <Link
+                href="/product"
+                className="mt-4 inline-block font-bold text-emerald-600 hover:underline"
               >
-                <div className="relative h-56 overflow-hidden bg-slate-100">
-                  <div
-                    role="img"
-                    aria-label={product.name}
-                    className="h-full w-full bg-cover bg-center transition duration-500 group-hover:scale-110"
-                    style={{ backgroundImage: `url("${product.image}")` }}
-                  />
-                  <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-emerald-700 shadow">
-                    {product.condition}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`Add ${product.name} to wishlist`}
-                    className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white text-xl text-slate-500 shadow hover:text-red-500"
-                  >
-                    ♡
-                  </button>
-                </div>
-
-                <div className="p-5">
-                  <p className="text-xs font-bold text-emerald-600">{product.category}</p>
-                  <h3 className="mt-2 text-lg font-extrabold text-[#102a43]">
-                    {product.name}
-                  </h3>
-                  <p className="mt-3 text-xl font-black text-emerald-600">
-                    {product.price}
-                  </p>
-                  <p className="mt-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                    📍 {product.location}
-                  </p>
-
-                  <Link
-                    href={`/product/${product.id}`}
-                    className="mt-4 block w-full rounded-xl border border-emerald-600 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-600 hover:text-white"
-                  >
-                    View Details →
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+                Explore All Products →
+              </Link>
+            </div>
+          )}
 
           <div className="mt-10 text-center">
             <Link
@@ -385,5 +463,13 @@ export default function Home() {
         </div>
       </footer>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<FeaturedFallback />}>
+      <HomeContent />
+    </Suspense>
   );
 }
