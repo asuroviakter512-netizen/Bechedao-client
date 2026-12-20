@@ -1,15 +1,61 @@
 
 import { authClient } from "./auth-client";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+interface ApiResponse {
+  success?: boolean;
+  message?: string;
+  data?: unknown;
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  };
+}
 
-// Public API: Login is not required
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL?.trim() ||
+  (process.env.NODE_ENV === "production"
+    ? "https://bechedao-server.onrender.com/api"
+    : "http://localhost:5000/api");
+
+const buildApiUrl = (endpoint: string) => {
+  const normalizedEndpoint = endpoint.startsWith("/")
+    ? endpoint
+    : `/${endpoint}`;
+
+  return `${API_URL.replace(/\/+$/, "")}${normalizedEndpoint}`;
+};
+
+const parseResponse = async (
+  response: Response
+): Promise<ApiResponse> => {
+  const text = await response.text();
+
+  let result: ApiResponse;
+
+  try {
+    result = JSON.parse(text) as ApiResponse;
+  } catch {
+    throw new Error("Server returned an invalid response.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      result.message || `Request failed (${response.status}).`
+    );
+  }
+
+  return result;
+};
+
 export const publicApiFetch = async (
   endpoint: string,
   options: RequestInit = {}
-) => {
-  const response = await fetch(`${API_URL}${endpoint}`, {
+): Promise<ApiResponse> => {
+  const response = await fetch(buildApiUrl(endpoint), {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -17,27 +63,20 @@ export const publicApiFetch = async (
     },
   });
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.message || "Something went wrong.");
-  }
-
-  return result;
+  return parseResponse(response);
 };
 
-// Protected API: Login is required
 export const apiFetch = async (
   endpoint: string,
   options: RequestInit = {}
-) => {
+): Promise<ApiResponse> => {
   const { data, error } = await authClient.token();
 
   if (error || !data?.token) {
     throw new Error("Authentication required. Please login again.");
   }
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  const response = await fetch(buildApiUrl(endpoint), {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -46,11 +85,5 @@ export const apiFetch = async (
     },
   });
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.message || "Something went wrong.");
-  }
-
-  return result;
+  return parseResponse(response);
 };
