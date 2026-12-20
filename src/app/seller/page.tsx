@@ -102,6 +102,58 @@ function getProductImages(product: Product): string[] {
     );
 }
 
+function getArrayData<T>(data: unknown): T[] {
+  if (Array.isArray(data)) {
+    return data as T[];
+  }
+
+  if (data && typeof data === "object") {
+    const objectData = data as Record<string, unknown>;
+
+    if (Array.isArray(objectData.products)) {
+      return objectData.products as T[];
+    }
+
+    if (Array.isArray(objectData.orders)) {
+      return objectData.orders as T[];
+    }
+
+    if (Array.isArray(objectData.data)) {
+      return objectData.data as T[];
+    }
+  }
+
+  return [];
+}
+
+function getDashboardData(data: unknown): DashboardData | null {
+  if (!data || typeof data !== "object") {
+    return null;
+  }
+
+  const objectData = data as Record<string, unknown>;
+
+  const dashboard =
+    objectData.dashboard && typeof objectData.dashboard === "object"
+      ? objectData.dashboard as Record<string, unknown>
+      : objectData;
+
+  return {
+    totalProducts:
+      typeof dashboard.totalProducts === "number"
+        ? dashboard.totalProducts
+        : undefined,
+    totalOrders:
+      typeof dashboard.totalOrders === "number"
+        ? dashboard.totalOrders
+        : undefined,
+    totalRevenue:
+      typeof dashboard.totalRevenue === "number"
+        ? dashboard.totalRevenue
+        : undefined,
+  };
+}
+
 export default function SellerDashboard() {
   const [stats, setStats] = useState<DashboardData | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -123,9 +175,9 @@ export default function SellerDashboard() {
         apiFetch("/orders/seller-orders"),
       ]);
 
-      setStats(dashboard.data);
-      setProducts(productResult.data || []);
-      setOrders(orderResult.data || []);
+      setStats(getDashboardData(dashboard.data));
+      setProducts(getArrayData<Product>(productResult.data));
+      setOrders(getArrayData<Order>(orderResult.data));
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load data");
@@ -264,7 +316,6 @@ export default function SellerDashboard() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6">
       <div className="mx-auto max-w-7xl">
-        {/* Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-widest text-emerald-600">
@@ -295,7 +346,6 @@ export default function SellerDashboard() {
           </button>
         </div>
 
-        {/* Notifications */}
         {error && (
           <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {error}
@@ -308,7 +358,6 @@ export default function SellerDashboard() {
           </div>
         )}
 
-        {/* Statistics */}
         <div className="mb-10 grid gap-5 sm:grid-cols-3">
           <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
             <p className="text-sm font-semibold text-slate-500">
@@ -347,7 +396,6 @@ export default function SellerDashboard() {
           </div>
         </div>
 
-        {/* Customer Orders */}
         <section className="mb-12">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -410,7 +458,7 @@ export default function SellerDashboard() {
 
                       <div className="text-left sm:text-right">
                         <p className="text-2xl font-black text-emerald-600">
-                          ৳{order.totalAmount?.toLocaleString("en-BD")}
+                          ৳{(order.totalAmount ?? 0).toLocaleString("en-BD")}
                         </p>
 
                         <p className="mt-1 text-sm text-slate-500">
@@ -424,7 +472,6 @@ export default function SellerDashboard() {
                         <p className="text-xs font-bold uppercase text-slate-400">
                           Order Status
                         </p>
-
                         <p className="mt-1 font-bold capitalize text-slate-800">
                           {order.status}
                         </p>
@@ -434,7 +481,6 @@ export default function SellerDashboard() {
                         <p className="text-xs font-bold uppercase text-slate-400">
                           Payment Status
                         </p>
-
                         <p className="mt-1 font-bold capitalize text-slate-800">
                           {order.paymentStatus}
                         </p>
@@ -444,7 +490,6 @@ export default function SellerDashboard() {
                         <p className="text-xs font-bold uppercase text-slate-400">
                           Shipping Address
                         </p>
-
                         <p className="mt-1 text-sm text-slate-700">
                           {order.shippingAddress}
                         </p>
@@ -454,7 +499,6 @@ export default function SellerDashboard() {
                         <p className="text-xs font-bold uppercase text-slate-400">
                           Phone
                         </p>
-
                         <p className="mt-1 text-sm text-slate-700">
                           {order.phone}
                         </p>
@@ -495,7 +539,6 @@ export default function SellerDashboard() {
           )}
         </section>
 
-        {/* Product Form */}
         {showForm && (
           <form
             onSubmit={handleSubmit}
@@ -607,7 +650,6 @@ export default function SellerDashboard() {
           </form>
         )}
 
-        {/* Products */}
         <section>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -703,7 +745,7 @@ export default function SellerDashboard() {
                         </button>
 
                         <button
-                          onClick={() => handleDelete(product._id)}
+                          onClick={() => void handleDelete(product._id)}
                           className="flex-1 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-100"
                         >
                           Delete

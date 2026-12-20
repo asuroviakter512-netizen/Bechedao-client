@@ -28,14 +28,62 @@ interface ProductsResponse {
 }
 
 const categories = [
-  { name: "Cars & Vehicles", count: "Explore Vehicles", image: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700" },
-  { name: "Fashion & Dress", count: "Explore Fashion", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700" },
-  { name: "Home & Living", count: "Explore Home", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700" },
-  { name: "Electronics", count: "Explore Electronics", image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=700" },
-  { name: "Mobile Phones", count: "Explore Mobiles", image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700" },
-  { name: "Furniture", count: "Explore Furniture", image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=700" },
-  { name: "Sports", count: "Explore Sports", image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=700" },
-  { name: "Books", count: "Explore Books", image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700" },
+  {
+    name: "Cars & Vehicles",
+    value: "Vehicles",
+    count: "Explore Vehicles",
+    image:
+      "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700",
+  },
+  {
+    name: "Fashion & Dress",
+    value: "Fashion",
+    count: "Explore Fashion",
+    image:
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700",
+  },
+  {
+    name: "Home & Living",
+    value: "Home & Living",
+    count: "Explore Home",
+    image:
+      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700",
+  },
+  {
+    name: "Electronics",
+    value: "Electronics",
+    count: "Explore Electronics",
+    image:
+      "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=700",
+  },
+  {
+    name: "Mobile Phones",
+    value: "Mobile Phones",
+    count: "Explore Mobiles",
+    image:
+      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700",
+  },
+  {
+    name: "Furniture",
+    value: "Furniture",
+    count: "Explore Furniture",
+    image:
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=700",
+  },
+  {
+    name: "Sports",
+    value: "Sports",
+    count: "Explore Sports",
+    image:
+      "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=700",
+  },
+  {
+    name: "Books",
+    value: "Books",
+    count: "Explore Books",
+    image:
+      "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700",
+  },
 ];
 
 function formatPrice(price: number) {
@@ -124,10 +172,8 @@ function FeaturedFallback() {
 }
 
 async function HomeContent() {
-  // Wait for the incoming request before fetching live products.
   await connection();
 
-  // Fetch products only once for the entire homepage.
   const products = await getFeaturedProducts();
   const featuredProduct = products[0];
 
@@ -136,28 +182,51 @@ async function HomeContent() {
       {/* NAVBAR */}
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 shadow-sm backdrop-blur">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-          <Link href="/" className="text-3xl font-black tracking-tight text-[#102a43]">
+          <Link
+            href="/"
+            className="text-3xl font-black tracking-tight text-[#102a43]"
+          >
             Bechedaw<span className="text-emerald-500">.</span>
           </Link>
 
           <div className="hidden items-center gap-8 text-sm font-semibold text-slate-600 md:flex">
-            <Link href="/" className="text-emerald-600">Home</Link>
-            <Link href="#categories" className="hover:text-emerald-600">Categories</Link>
-            <Link href="/product" className="hover:text-emerald-600">Explore Ads</Link>
-            <Link href="/ai-assistant" className="font-bold text-emerald-600 hover:text-emerald-700">
+            <Link href="/" className="text-emerald-600">
+              Home
+            </Link>
+            <Link href="#categories" className="hover:text-emerald-600">
+              Categories
+            </Link>
+            <Link href="/product" className="hover:text-emerald-600">
+              Explore Ads
+            </Link>
+            <Link
+              href="/ai-assistant"
+              className="font-bold text-emerald-600 hover:text-emerald-700"
+            >
               ✨ AI Assistant
             </Link>
-            <Link href="#about" className="hover:text-emerald-600">About Us</Link>
+            <Link href="#about" className="hover:text-emerald-600">
+              About Us
+            </Link>
           </div>
 
           <div className="flex items-center gap-2">
-            <Link href="/login" className="hidden rounded-lg px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 sm:block">
+            <Link
+              href="/login"
+              className="hidden rounded-lg px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 sm:block"
+            >
               Login
             </Link>
-            <Link href="/signup" className="hidden rounded-lg border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 sm:block">
+            <Link
+              href="/signup"
+              className="hidden rounded-lg border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 sm:block"
+            >
               Sign Up
             </Link>
-            <Link href="/post-ad" className="rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md hover:bg-emerald-700">
+            <Link
+              href="/post-ad"
+              className="rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md hover:bg-emerald-700"
+            >
               + Post Ad
             </Link>
           </div>
@@ -187,13 +256,24 @@ async function HomeContent() {
             </p>
 
             <div className="mt-9 flex flex-wrap gap-4">
-              <Link href="/product" className="rounded-xl bg-emerald-500 px-7 py-4 font-bold text-white shadow-lg transition hover:bg-emerald-400">
+              <Link
+                href="/product"
+                className="rounded-xl bg-emerald-500 px-7 py-4 font-bold text-white shadow-lg transition hover:bg-emerald-400"
+              >
                 Explore Products →
               </Link>
-              <Link href="/ai-assistant" className="rounded-xl border border-emerald-400 px-7 py-4 font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-white">
+
+              <Link
+                href="/ai-assistant"
+                className="rounded-xl border border-emerald-400 px-7 py-4 font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-white"
+              >
                 ✨ Ask Bechedaw AI
               </Link>
-              <Link href="/post-ad" className="rounded-xl border border-white/30 px-7 py-4 font-bold text-white transition hover:bg-white/10">
+
+              <Link
+                href="/post-ad"
+                className="rounded-xl border border-white/30 px-7 py-4 font-bold text-white transition hover:bg-white/10"
+              >
                 + Start Selling
               </Link>
             </div>
@@ -201,15 +281,21 @@ async function HomeContent() {
             <div className="mt-12 flex flex-wrap gap-8 border-t border-white/10 pt-7">
               <div>
                 <h3 className="text-2xl font-extrabold text-white">Easy</h3>
-                <p className="mt-1 text-xs text-slate-400">Buying Experience</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Buying Experience
+                </p>
               </div>
               <div>
                 <h3 className="text-2xl font-extrabold text-white">Simple</h3>
-                <p className="mt-1 text-xs text-slate-400">Selling Process</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Selling Process
+                </p>
               </div>
               <div>
                 <h3 className="text-2xl font-extrabold text-white">Local</h3>
-                <p className="mt-1 text-xs text-slate-400">Marketplace</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Marketplace
+                </p>
               </div>
             </div>
           </div>
@@ -272,11 +358,18 @@ async function HomeContent() {
 
       {/* SEARCH SECTION */}
       <section className="mx-auto max-w-5xl px-5 pt-10">
-        <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-xl sm:flex sm:items-center">
+        <form
+          action="/product"
+          method="GET"
+          className="rounded-2xl border border-slate-100 bg-white p-3 shadow-xl sm:flex sm:items-center"
+        >
           <div className="flex flex-1 items-center gap-3 px-3">
-            <span aria-hidden="true" className="text-2xl">🔍</span>
+            <span aria-hidden="true" className="text-2xl">
+              🔍
+            </span>
             <input
               type="search"
+              name="search"
               aria-label="Search products"
               placeholder="What are you looking for?"
               className="w-full py-4 text-sm text-slate-800 outline-none placeholder:text-slate-400"
@@ -285,30 +378,34 @@ async function HomeContent() {
 
           <div className="border-t border-slate-100 px-3 sm:border-l sm:border-t-0">
             <select
+              name="category"
               aria-label="Select product category"
               className="w-full bg-white py-4 text-sm text-slate-600 outline-none sm:w-40"
-              defaultValue="All Categories"
+              defaultValue=""
             >
-              <option>All Categories</option>
+              <option value="">All Categories</option>
               {categories.map((category) => (
-                <option key={category.name} value={category.name}>
+                <option key={category.value} value={category.value}>
                   {category.name}
                 </option>
               ))}
             </select>
           </div>
 
-          <Link
-            href="/product"
+          <button
+            type="submit"
             className="block w-full rounded-xl bg-emerald-600 px-8 py-4 text-center font-bold text-white hover:bg-emerald-700 sm:w-auto"
           >
             Search Ads
-          </Link>
-        </div>
+          </button>
+        </form>
       </section>
 
       {/* CATEGORIES */}
-      <section id="categories" className="mx-auto max-w-7xl px-6 py-20 lg:px-8">
+      <section
+        id="categories"
+        className="mx-auto max-w-7xl px-6 py-20 lg:px-8"
+      >
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-extrabold tracking-[0.2em] text-emerald-600">
@@ -322,7 +419,10 @@ async function HomeContent() {
             </p>
           </div>
 
-          <Link href="/product" className="font-bold text-emerald-600 hover:underline">
+          <Link
+            href="/product"
+            className="font-bold text-emerald-600 hover:underline"
+          >
             Explore all →
           </Link>
         </div>
@@ -330,19 +430,25 @@ async function HomeContent() {
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
           {categories.map((category) => (
             <Link
-              key={category.name}
-              href={`/product?category=${encodeURIComponent(category.name)}`}
+              key={category.value}
+              href={`/product?category=${encodeURIComponent(category.value)}`}
               className="group relative h-56 overflow-hidden rounded-2xl bg-slate-200 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
               <div
                 role="img"
                 aria-label={category.name}
                 className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-110"
-                style={{ backgroundImage: `url("${category.image}")` }}
+                style={{
+                  backgroundImage: `url("${category.image}")`,
+                }}
               />
+
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+
               <div className="absolute bottom-0 left-0 p-5">
-                <h3 className="text-lg font-extrabold text-white">{category.name}</h3>
+                <h3 className="text-lg font-extrabold text-white">
+                  {category.name}
+                </h3>
                 <p className="mt-1 text-sm font-medium text-emerald-300">
                   {category.count} →
                 </p>
@@ -352,7 +458,7 @@ async function HomeContent() {
         </div>
       </section>
 
-      {/* FEATURED LISTINGS - SAME LIVE API DATA */}
+      {/* FEATURED LISTINGS */}
       <section id="products" className="bg-white py-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mb-10">
@@ -405,6 +511,7 @@ async function HomeContent() {
       <section className="mx-auto max-w-7xl px-6 py-20 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl bg-emerald-600 px-8 py-14 text-center sm:px-14">
           <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-white/10" />
+
           <div className="relative">
             <p className="text-xs font-extrabold tracking-[0.2em] text-emerald-100">
               HAVE SOMETHING TO SELL?
@@ -413,9 +520,13 @@ async function HomeContent() {
               Turn Your Unused Items Into Cash.
             </h2>
             <p className="mx-auto mt-4 max-w-xl leading-7 text-emerald-50">
-              Post your ad in a few simple steps and connect with buyers across Bangladesh.
+              Post your ad in a few simple steps and connect with buyers across
+              Bangladesh.
             </p>
-            <Link href="/post-ad" className="mt-8 inline-block rounded-xl bg-white px-8 py-4 font-extrabold text-emerald-700 shadow-lg hover:bg-emerald-50">
+            <Link
+              href="/post-ad"
+              className="mt-8 inline-block rounded-xl bg-white px-8 py-4 font-extrabold text-emerald-700 shadow-lg hover:bg-emerald-50"
+            >
               + Post Your First Ad
             </Link>
           </div>
@@ -430,30 +541,47 @@ async function HomeContent() {
               Bechedaw<span className="text-emerald-400">.</span>
             </h2>
             <p className="mt-5 max-w-sm text-sm leading-7 text-slate-400">
-              Bangladesh&apos;s online marketplace to buy, sell and discover great deals.
-              Connecting people, one great deal at a time.
+              Bangladesh&apos;s online marketplace to buy, sell and discover
+              great deals. Connecting people, one great deal at a time.
             </p>
           </div>
 
           <div>
             <h3 className="font-extrabold text-white">Quick Links</h3>
             <div className="mt-5 flex flex-col gap-3 text-sm text-slate-400">
-              <Link href="/" className="hover:text-emerald-400">Home</Link>
-              <Link href="#categories" className="hover:text-emerald-400">Categories</Link>
-              <Link href="/product" className="hover:text-emerald-400">Explore Ads</Link>
-              <Link href="/ai-assistant" className="font-bold text-emerald-400 hover:text-emerald-300">
+              <Link href="/" className="hover:text-emerald-400">
+                Home
+              </Link>
+              <Link href="#categories" className="hover:text-emerald-400">
+                Categories
+              </Link>
+              <Link href="/product" className="hover:text-emerald-400">
+                Explore Ads
+              </Link>
+              <Link
+                href="/ai-assistant"
+                className="font-bold text-emerald-400 hover:text-emerald-300"
+              >
                 ✨ AI Shopping Assistant
               </Link>
-              <Link href="/post-ad" className="hover:text-emerald-400">Post an Ad</Link>
+              <Link href="/post-ad" className="hover:text-emerald-400">
+                Post an Ad
+              </Link>
             </div>
           </div>
 
           <div>
             <h3 className="font-extrabold text-white">Account</h3>
             <div className="mt-5 flex flex-col gap-3 text-sm text-slate-400">
-              <Link href="/login" className="hover:text-emerald-400">Login</Link>
-              <Link href="/signup" className="hover:text-emerald-400">Create Account</Link>
-              <Link href="#about" className="hover:text-emerald-400">About Us</Link>
+              <Link href="/login" className="hover:text-emerald-400">
+                Login
+              </Link>
+              <Link href="/signup" className="hover:text-emerald-400">
+                Create Account
+              </Link>
+              <Link href="#about" className="hover:text-emerald-400">
+                About Us
+              </Link>
             </div>
           </div>
         </div>

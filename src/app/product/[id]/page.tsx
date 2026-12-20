@@ -4,7 +4,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, publicApiFetch } from "@/lib/api";
 
 type Product = {
   _id?: string;
@@ -23,8 +23,15 @@ type Product = {
   };
 };
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+type ProductApiData =
+  | Product
+  | {
+      product?: Product;
+      data?: Product;
+    };
+
+const PLACEHOLDER_IMAGE =
+  "https://placehold.co/800x600?text=No+Product+Image";
 
 function ProductDetailsContent() {
   const params = useParams<{ id: string }>();
@@ -42,28 +49,31 @@ function ProductDetailsContent() {
   const [phone, setPhone] = useState("");
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchProduct = async () => {
       try {
         setLoading(true);
 
-        const response = await fetch(
-          `${API_URL}/products/${params.id}`,
-          { cache: "no-store" }
+        const result = await publicApiFetch(
+          `/products/${params.id}`
         );
 
-        if (!response.ok) {
-          setProduct(null);
-          return;
+        const responseData = result.data as
+          | ProductApiData
+          | undefined;
+
+        let data: Product | undefined;
+
+        if (responseData && "product" in responseData) {
+          data = responseData.product;
+        } else if (responseData && "data" in responseData) {
+          data = responseData.data;
+        } else {
+          data = responseData as Product | undefined;
         }
 
-        const result = await response.json();
-
-        const data =
-          result.data?.product ||
-          result.data?.data ||
-          result.data ||
-          result.product ||
-          null;
+        if (!isMounted) return;
 
         if (!data) {
           setProduct(null);
@@ -73,29 +83,40 @@ function ProductDetailsContent() {
         setProduct({
           ...data,
           price: Number(data.price),
-          images: data.images || [],
+          images: Array.isArray(data.images) ? data.images : [],
         });
       } catch (err) {
         console.error("Product fetch error:", err);
-        setProduct(null);
+
+        if (isMounted) {
+          setProduct(null);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     if (params.id) {
-      fetchProduct();
+      void fetchProduct();
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [params.id]);
 
-  const handleOrder = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleOrder = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
 
     setError("");
     setMessage("");
 
     if (!product?._id) {
-      setError("এই Demo Product-এর জন্য Order করা যাবে না।");
+      setError("এই Product-এর জন্য Order করা যাবে না।");
       return;
     }
 
@@ -112,7 +133,7 @@ function ProductDetailsContent() {
     try {
       setSubmitting(true);
 
-      const response = await apiFetch("/orders", {
+      const result = await apiFetch("/orders", {
         method: "POST",
         body: JSON.stringify({
           productId: product._id,
@@ -122,25 +143,32 @@ function ProductDetailsContent() {
         }),
       });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 403) {
-          router.push("/login");
-          return;
-        }
-
-        throw new Error(result.message || "Order তৈরি করা যায়নি।");
+      if (result.success === false) {
+        throw new Error(
+          result.message || "Order তৈরি করা যায়নি।"
+        );
       }
 
       setMessage("Order সফলভাবে তৈরি হয়েছে!");
 
-      setTimeout(() => {
+      window.setTimeout(() => {
         router.push("/buyer");
       }, 1500);
     } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "";
+
+      if (
+        errorMessage.toLowerCase().includes("authentication required") ||
+        errorMessage.toLowerCase().includes("unauthorized") ||
+        errorMessage.toLowerCase().includes("please login")
+      ) {
+        router.push("/login");
+        return;
+      }
+
       setError(
-        err instanceof Error ? err.message : "কিছু একটা সমস্যা হয়েছে।"
+        errorMessage || "কিছু একটা সমস্যা হয়েছে।"
       );
     } finally {
       setSubmitting(false);
@@ -163,6 +191,7 @@ function ProductDetailsContent() {
         <h1 className="text-2xl font-black text-slate-800">
           Product Not Found
         </h1>
+
         <Link
           href="/product"
           className="mt-5 rounded-lg bg-emerald-600 px-6 py-3 font-bold text-white"
@@ -173,9 +202,7 @@ function ProductDetailsContent() {
     );
   }
 
-  const image =
-    product.images?.[0] ||
-    "https://placehold.co/800x600?text=No+Product+Image";
+  const image = product.images[0] || PLACEHOLDER_IMAGE;
 
   return (
     <main className="min-h-screen bg-slate-50">
@@ -250,6 +277,7 @@ function ProductDetailsContent() {
                 <p className="text-sm font-semibold text-slate-500">
                   Seller
                 </p>
+
                 <p className="mt-2 font-bold text-slate-800">
                   {product.seller.name}
                 </p>
@@ -281,6 +309,7 @@ function ProductDetailsContent() {
                   <label className="mb-2 block text-sm font-bold text-slate-700">
                     Quantity
                   </label>
+
                   <input
                     type="number"
                     min="1"
@@ -298,6 +327,7 @@ function ProductDetailsContent() {
                   <label className="mb-2 block text-sm font-bold text-slate-700">
                     Shipping Address
                   </label>
+
                   <textarea
                     value={shippingAddress}
                     onChange={(e) =>
@@ -315,6 +345,7 @@ function ProductDetailsContent() {
                   <label className="mb-2 block text-sm font-bold text-slate-700">
                     Phone Number
                   </label>
+
                   <input
                     type="tel"
                     value={phone}
@@ -330,6 +361,7 @@ function ProductDetailsContent() {
                   <p className="text-sm text-slate-500">
                     Total Amount
                   </p>
+
                   <p className="mt-1 text-2xl font-black text-emerald-600">
                     ৳ {(product.price * quantity).toLocaleString("en-BD")}
                   </p>
