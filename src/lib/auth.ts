@@ -8,11 +8,11 @@ const mongoURI = process.env.MONGODB_URI;
 const authSecret = process.env.BETTER_AUTH_SECRET;
 
 if (!mongoURI) {
-  throw new Error("MONGODB_URI is missing from client/.env.local");
+  throw new Error("MONGODB_URI is missing");
 }
 
 if (!authSecret) {
-  throw new Error("BETTER_AUTH_SECRET is missing from client/.env.local");
+  throw new Error("BETTER_AUTH_SECRET is missing");
 }
 
 const directMongoURI = mongoURI
@@ -32,8 +32,15 @@ const db = client.db("bechedaw");
 
 export const auth = betterAuth({
   appName: "Bechedaw",
+
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+
   secret: authSecret,
+
+  trustedOrigins: [
+    "https://bechedao5-q8vgkicwq-surovi.vercel.app",
+    "http://localhost:3000",
+  ],
 
   database: mongodbAdapter(db, { client }),
 

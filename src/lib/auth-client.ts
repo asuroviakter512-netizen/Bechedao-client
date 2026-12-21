@@ -3,10 +3,9 @@ import { createAuthClient } from "better-auth/react";
 import { jwtClient } from "better-auth/client/plugins";
 
 const authURL =
-  process.env.NEXT_PUBLIC_API_URL?.trim() ||
-  (process.env.NODE_ENV === "production"
-    ? "https://bechedao-server-1.onrender.com/api/auth"
-    : "http://localhost:5000/api/auth");
+  typeof window !== "undefined"
+    ? window.location.origin
+    : process.env.BETTER_AUTH_URL || "http://localhost:3000";
 
 export const authClient = createAuthClient({
   baseURL: authURL,
