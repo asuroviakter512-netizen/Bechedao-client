@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "https://bechedao-server.onrender.com/api";
+  process.env.NEXT_PUBLIC_API_URL?.trim() ||
+  "https://bechedao-server-2.onrender.com/api";
 
 interface Product {
   _id: string;
