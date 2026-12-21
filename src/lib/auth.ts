@@ -33,11 +33,14 @@ const db = client.db("bechedaw");
 export const auth = betterAuth({
   appName: "Bechedaw",
 
-  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+  baseURL:
+    process.env.BETTER_AUTH_URL ||
+    "https://bechedao5.vercel.app",
 
   secret: authSecret,
 
   trustedOrigins: [
+    "https://bechedao5.vercel.app",
     "https://bechedao5-q8vgkicwq-surovi.vercel.app",
     "http://localhost:3000",
   ],
