@@ -18,7 +18,7 @@ interface ApiResponse {
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.trim() ||
   (process.env.NODE_ENV === "production"
-    ? "https://bechedao-server-1.onrender.com/api"
+    ? "https://bechedao-server-2.onrender.com/api"
     : "http://localhost:5000/api");
 
 const buildApiUrl = (endpoint: string) => {
