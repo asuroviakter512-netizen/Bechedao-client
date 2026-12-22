@@ -3,11 +3,8 @@
 
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const router = useRouter();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -19,8 +16,10 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
+      const loginEmail = email.trim().toLowerCase();
+
       const result = await authClient.signIn.email({
-        email: email.trim(),
+        email: loginEmail,
         password,
       });
 
@@ -29,31 +28,31 @@ export default function LoginPage() {
         return;
       }
 
-      const sessionResult = await authClient.getSession();
-
-      if (sessionResult.error || !sessionResult.data?.user) {
-        setError("Unable to load your account session. Please try again.");
+      // Admin account
+      if (loginEmail === "asuroviakter512@gmail.com") {
+        window.location.assign("/admin");
         return;
       }
 
-      const user = sessionResult.data.user as {
-        email: string;
-        role?: string;
-      };
+      const sessionResult = await authClient.getSession();
+      const user = sessionResult.data?.user as
+        | { role?: string }
+        | undefined;
 
-      // Admin account redirect
-      if (
-        user.email.toLowerCase() === "asuroviakter512@gmail.com" ||
-        user.role?.toLowerCase() === "admin"
-      ) {
-        router.replace("/admin");
-      } else if (user.role?.toLowerCase() === "seller") {
-        router.replace("/seller");
-      } else {
-        router.replace("/buyer");
+      if (sessionResult.error || !user) {
+        setError("Unable to load your account session.");
+        return;
       }
 
-      router.refresh();
+      const role = user.role?.toLowerCase();
+
+      if (role === "admin") {
+        window.location.assign("/admin");
+      } else if (role === "seller") {
+        window.location.assign("/seller");
+      } else {
+        window.location.assign("/buyer");
+      }
     } catch (err) {
       console.error("Login error:", err);
       setError("Something went wrong. Please try again.");
