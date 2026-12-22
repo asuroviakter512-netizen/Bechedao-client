@@ -30,59 +30,51 @@ interface ProductsResponse {
 const categories = [
   {
     name: "Cars & Vehicles",
-    value: "Vehicles",
+    value: "Cars & Vehicles",
     count: "Explore Vehicles",
-    image:
-      "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700",
+    image: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700",
   },
   {
     name: "Fashion & Dress",
-    value: "Fashion",
+    value: "Fashion & Dress",
     count: "Explore Fashion",
-    image:
-      "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700",
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700",
   },
   {
     name: "Home & Living",
     value: "Home & Living",
     count: "Explore Home",
-    image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700",
+    image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700",
   },
   {
     name: "Electronics",
     value: "Electronics",
     count: "Explore Electronics",
-    image:
-      "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=700",
+    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=700",
   },
   {
     name: "Mobile Phones",
-    value: "Mobile Phones",
+    value: "Electronics",
     count: "Explore Mobiles",
-    image:
-      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700",
+    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700",
   },
   {
     name: "Furniture",
-    value: "Furniture",
+    value: "Home & Living",
     count: "Explore Furniture",
-    image:
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=700",
+    image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=700",
   },
   {
     name: "Sports",
     value: "Sports",
     count: "Explore Sports",
-    image:
-      "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=700",
+    image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=700",
   },
   {
     name: "Books",
     value: "Books",
     count: "Explore Books",
-    image:
-      "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700",
+    image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=700",
   },
 ];
 
@@ -391,7 +383,10 @@ async function HomeContent() {
             >
               <option value="">All Categories</option>
               {categories.map((category) => (
-                <option key={category.value} value={category.value}>
+                <option
+                  key={category.name}
+                  value={category.value}
+                >
                   {category.name}
                 </option>
               ))}
@@ -436,7 +431,7 @@ async function HomeContent() {
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
           {categories.map((category) => (
             <Link
-              key={category.value}
+              key={category.name}
               href={`/product?category=${encodeURIComponent(category.value)}`}
               className="group relative h-56 overflow-hidden rounded-2xl bg-slate-200 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
