@@ -3,9 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.trim() ||
-  "https://bechedao-server-2.onrender.com/api";
+const API_URL = "https://bechedao-server-2.onrender.com/api";
 
 interface Product {
   _id: string;
@@ -16,6 +14,8 @@ interface Product {
   condition: string;
   images: string[];
   location: string;
+  status?: string;
+  isAvailable?: boolean;
   seller?: {
     _id: string;
     name: string;
@@ -104,13 +104,19 @@ async function getFeaturedProducts(): Promise<Product[]> {
     const result: ProductsResponse = await response.json();
 
     if (!result.success || !Array.isArray(result.data)) {
-      console.error("Invalid products API response");
+      console.error("Invalid products API response:", result);
       return [];
     }
 
-    return result.data
-      .filter((product) => product._id && product.title)
-      .slice(0, 4);
+    const availableProducts = result.data.filter(
+      (product) =>
+        product._id &&
+        product.title &&
+        product.status === "approved" &&
+        product.isAvailable === true
+    );
+
+    return availableProducts.slice(0, 4);
   } catch (error) {
     console.error("Failed to load featured products:", error);
     return [];
@@ -346,7 +352,7 @@ async function HomeContent() {
                     </div>
                   </>
                 ) : (
-                  <div className="my-7 flex h-56 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                  <div className="my-7 flex h-56 items-center justify-center rounded-2xl bg-slate-100 text-center text-slate-500">
                     No featured product available.
                   </div>
                 )}
