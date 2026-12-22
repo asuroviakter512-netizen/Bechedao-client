@@ -28,13 +28,15 @@ export default function LoginPage() {
         return;
       }
 
-      // Admin account
+      // Admin email: go directly to Admin Dashboard
       if (loginEmail === "asuroviakter512@gmail.com") {
-        window.location.assign("/admin");
+        window.location.replace("/admin");
         return;
       }
 
+      // Get logged-in user's role
       const sessionResult = await authClient.getSession();
+
       const user = sessionResult.data?.user as
         | { role?: string }
         | undefined;
@@ -47,11 +49,11 @@ export default function LoginPage() {
       const role = user.role?.toLowerCase();
 
       if (role === "admin") {
-        window.location.assign("/admin");
+        window.location.replace("/admin");
       } else if (role === "seller") {
-        window.location.assign("/seller");
+        window.location.replace("/seller");
       } else {
-        window.location.assign("/buyer");
+        window.location.replace("/buyer");
       }
     } catch (err) {
       console.error("Login error:", err);
@@ -70,7 +72,9 @@ export default function LoginPage() {
         <h1 className="text-center text-3xl font-bold">Login</h1>
 
         {error && (
-          <p className="rounded bg-red-100 p-3 text-red-700">{error}</p>
+          <p className="rounded bg-red-100 p-3 text-red-700">
+            {error}
+          </p>
         )}
 
         <div>
