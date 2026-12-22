@@ -32,19 +32,22 @@ export default function LoginPage() {
       const sessionResult = await authClient.getSession();
 
       if (sessionResult.error || !sessionResult.data?.user) {
-        setError("Login successful, but user session could not be loaded.");
+        setError("Unable to load your account session. Please try again.");
         return;
       }
 
-      const user = sessionResult.data.user as typeof sessionResult.data.user & {
+      const user = sessionResult.data.user as {
+        email: string;
         role?: string;
       };
 
-      const role = user.role?.toLowerCase();
-
-      if (role === "admin") {
+      // Admin account redirect
+      if (
+        user.email.toLowerCase() === "asuroviakter512@gmail.com" ||
+        user.role?.toLowerCase() === "admin"
+      ) {
         router.replace("/admin");
-      } else if (role === "seller") {
+      } else if (user.role?.toLowerCase() === "seller") {
         router.replace("/seller");
       } else {
         router.replace("/buyer");
@@ -68,9 +71,7 @@ export default function LoginPage() {
         <h1 className="text-center text-3xl font-bold">Login</h1>
 
         {error && (
-          <p className="rounded bg-red-100 p-3 text-red-700">
-            {error}
-          </p>
+          <p className="rounded bg-red-100 p-3 text-red-700">{error}</p>
         )}
 
         <div>
