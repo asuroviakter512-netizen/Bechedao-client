@@ -42,6 +42,7 @@ export const auth = betterAuth({
   trustedOrigins: [
     "https://bechedao5.vercel.app",
     "https://bechedao5-q8vgkicwq-surovi.vercel.app",
+    "https://bechedao5-3fzjk98a1-surovi.vercel.app",
     "http://localhost:3000",
   ],
 
