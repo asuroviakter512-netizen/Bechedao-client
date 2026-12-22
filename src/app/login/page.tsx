@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -18,19 +19,40 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const { error } = await authClient.signIn.email({
-        email,
+      const result = await authClient.signIn.email({
+        email: email.trim(),
         password,
       });
 
-      if (error) {
-        setError(error.message || "Login failed.");
+      if (result.error) {
+        setError(result.error.message || "Login failed.");
         return;
       }
 
-      router.push("/profile");
+      const sessionResult = await authClient.getSession();
+
+      if (sessionResult.error || !sessionResult.data?.user) {
+        setError("Login successful, but user session could not be loaded.");
+        return;
+      }
+
+      const user = sessionResult.data.user as typeof sessionResult.data.user & {
+        role?: string;
+      };
+
+      const role = user.role?.toLowerCase();
+
+      if (role === "admin") {
+        router.replace("/admin");
+      } else if (role === "seller") {
+        router.replace("/seller");
+      } else {
+        router.replace("/buyer");
+      }
+
       router.refresh();
-    } catch {
+    } catch (err) {
+      console.error("Login error:", err);
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
