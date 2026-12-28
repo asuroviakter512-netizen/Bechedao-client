@@ -4,6 +4,10 @@
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
+interface UserInfo {
+  role?: string;
+}
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,17 +32,10 @@ export default function LoginPage() {
         return;
       }
 
-      // Admin email: go directly to Admin Dashboard
-      if (loginEmail === "asuroviakter512@gmail.com") {
-        window.location.replace("/admin");
-        return;
-      }
-
-      // Get logged-in user's role
       const sessionResult = await authClient.getSession();
 
       const user = sessionResult.data?.user as
-        | { role?: string }
+        | UserInfo
         | undefined;
 
       if (sessionResult.error || !user) {
@@ -52,8 +49,10 @@ export default function LoginPage() {
         window.location.replace("/admin");
       } else if (role === "seller") {
         window.location.replace("/seller");
-      } else {
+      } else if (role === "buyer") {
         window.location.replace("/buyer");
+      } else {
+        setError("Your account role could not be identified.");
       }
     } catch (err) {
       console.error("Login error:", err);
