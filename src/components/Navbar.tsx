@@ -42,7 +42,7 @@ export default function Navbar() {
       }
     };
 
-    loadUser();
+    void loadUser();
 
     return () => {
       active = false;
@@ -56,7 +56,12 @@ export default function Navbar() {
       ? "/admin"
       : role === "seller"
         ? "/seller"
-        : "/buyer";
+        : "/dashboard/user";
+
+  const ordersLink =
+    role === "seller"
+      ? "/seller/orders"
+      : "/dashboard/user/orders";
 
   const handleLogout = async () => {
     try {
@@ -77,6 +82,12 @@ export default function Navbar() {
     { label: "Categories", href: "/#categories" },
     { label: "About Us", href: "/#about" },
     { label: "Contact", href: "/contact" },
+  ];
+
+  const adminLinks = [
+    { label: "Dashboard", href: "/admin" },
+    { label: "User Management", href: "/admin/users" },
+    { label: "Seller Management", href: "/admin/sellers" },
   ];
 
   return (
@@ -140,34 +151,49 @@ export default function Navbar() {
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 mt-3 w-52 rounded-xl border border-slate-100 bg-white p-2 shadow-xl">
-                  <Link
-                    href={dashboard}
-                    onClick={() => setMenuOpen(false)}
-                    className="block rounded-lg px-4 py-2.5 text-sm hover:bg-emerald-50"
-                  >
-                    Dashboard
-                  </Link>
+                <div className="absolute right-0 mt-3 w-56 rounded-xl border border-slate-100 bg-white p-2 shadow-xl">
+                  {role === "admin" ? (
+                    adminLinks.map((link) => (
+                      <Link
+                        key={link.label}
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="block rounded-lg px-4 py-2.5 text-sm hover:bg-emerald-50"
+                      >
+                        {link.label}
+                      </Link>
+                    ))
+                  ) : (
+                    <>
+                      <Link
+                        href={dashboard}
+                        onClick={() => setMenuOpen(false)}
+                        className="block rounded-lg px-4 py-2.5 text-sm hover:bg-emerald-50"
+                      >
+                        Dashboard
+                      </Link>
 
-                  {role === "seller" && (
-                    <Link
-                      href="/seller"
-                      onClick={() => setMenuOpen(false)}
-                      className="block rounded-lg px-4 py-2.5 text-sm hover:bg-emerald-50"
-                    >
-                      My Listings
-                    </Link>
+                      {role === "seller" && (
+                        <Link
+                          href="/seller/listings"
+                          onClick={() => setMenuOpen(false)}
+                          className="block rounded-lg px-4 py-2.5 text-sm hover:bg-emerald-50"
+                        >
+                          My Listings
+                        </Link>
+                      )}
+
+                      <Link
+                        href={ordersLink}
+                        onClick={() => setMenuOpen(false)}
+                        className="block rounded-lg px-4 py-2.5 text-sm hover:bg-emerald-50"
+                      >
+                        My Orders
+                      </Link>
+                    </>
                   )}
 
-                  {role !== "admin" && (
-                    <Link
-                      href="/buyer"
-                      onClick={() => setMenuOpen(false)}
-                      className="block rounded-lg px-4 py-2.5 text-sm hover:bg-emerald-50"
-                    >
-                      My Orders
-                    </Link>
-                  )}
+                  <div className="my-1 border-t border-slate-100" />
 
                   <button
                     type="button"
@@ -232,13 +258,46 @@ export default function Navbar() {
 
             {user ? (
               <>
-                <Link
-                  href={dashboard}
-                  onClick={() => setMobileOpen(false)}
-                  className="text-sm font-semibold text-slate-700"
-                >
-                  Dashboard
-                </Link>
+                {role === "admin" ? (
+                  adminLinks.map((link) => (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="text-sm font-semibold text-slate-700"
+                    >
+                      {link.label}
+                    </Link>
+                  ))
+                ) : (
+                  <>
+                    <Link
+                      href={dashboard}
+                      onClick={() => setMobileOpen(false)}
+                      className="text-sm font-semibold text-slate-700"
+                    >
+                      Dashboard
+                    </Link>
+
+                    {role === "seller" && (
+                      <Link
+                        href="/seller/listings"
+                        onClick={() => setMobileOpen(false)}
+                        className="text-sm font-semibold text-slate-700"
+                      >
+                        My Listings
+                      </Link>
+                    )}
+
+                    <Link
+                      href={ordersLink}
+                      onClick={() => setMobileOpen(false)}
+                      className="text-sm font-semibold text-slate-700"
+                    >
+                      My Orders
+                    </Link>
+                  </>
+                )}
 
                 <button
                   type="button"
@@ -250,17 +309,11 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <Link
-                  href="/login"
-                  onClick={() => setMobileOpen(false)}
-                >
+                <Link href="/login" onClick={() => setMobileOpen(false)}>
                   Login
                 </Link>
 
-                <Link
-                  href="/signup"
-                  onClick={() => setMobileOpen(false)}
-                >
+                <Link href="/signup" onClick={() => setMobileOpen(false)}>
                   Register
                 </Link>
               </>

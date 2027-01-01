@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 
 interface MonthlyRevenue {
@@ -63,6 +63,17 @@ interface DashboardStats {
   sellerStats: SellerStat[];
 }
 
+interface SellerApplication {
+  _id: string;
+  name: string;
+  email: string;
+  sellerStatus: string;
+  businessName?: string;
+  businessDescription?: string;
+  businessContact?: string;
+  sellerApplicationDate?: string;
+}
+
 const formatMoney = (value: number) =>
   `৳ ${Number(value || 0).toLocaleString("en-BD")}`;
 
@@ -105,27 +116,98 @@ function AnalyticsBar({
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [applications, setApplications] = useState<SellerApplication[]>([]);
   const [loading, setLoading] = useState(true);
+  const [applicationLoading, setApplicationLoading] = useState(true);
   const [error, setError] = useState("");
+  const [applicationError, setApplicationError] = useState("");
+  const [actionLoading, setActionLoading] = useState("");
+  const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    const loadDashboard = async () => {
-      try {
-        const result = await apiFetch("/admin/dashboard");
-        setStats(result.data as DashboardStats);
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Failed to load dashboard statistics."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    void loadDashboard();
+  const loadDashboard = useCallback(async () => {
+    try {
+      setError("");
+      const result = await apiFetch("/admin/dashboard");
+      setStats(result.data as DashboardStats);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to load dashboard statistics."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  const loadApplications = useCallback(async () => {
+    try {
+      setApplicationError("");
+
+      const result = await apiFetch("/admin/users");
+
+      const users = Array.isArray(result.data)
+        ? (result.data as SellerApplication[])
+        : [];
+
+      setApplications(
+        users.filter((user) => user.sellerStatus === "pending")
+      );
+    } catch (err) {
+      setApplicationError(
+        err instanceof Error
+          ? err.message
+          : "Failed to load seller applications."
+      );
+    } finally {
+      setApplicationLoading(false);
+    }
+  }, []);
+
+  // Load data after the effect has completed.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadDashboard();
+      void loadApplications();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadDashboard, loadApplications]);
+
+  const handleSellerAction = async (
+    id: string,
+    action: "approve" | "reject"
+  ) => {
+    const confirmed = window.confirm(
+      action === "approve"
+        ? "Are you sure you want to approve this seller?"
+        : "Are you sure you want to reject this seller application?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setActionLoading(`${id}-${action}`);
+      setMessage("");
+      setApplicationError("");
+
+      const result = await apiFetch(`/admin/sellers/${id}/${action}`, {
+        method: "PATCH",
+      });
+
+      setMessage(
+        result.message || `Seller application ${action}d successfully.`
+      );
+
+      await Promise.all([loadDashboard(), loadApplications()]);
+    } catch (err) {
+      setApplicationError(
+        err instanceof Error ? err.message : "Seller action failed."
+      );
+    } finally {
+      setActionLoading("");
+    }
+  };
 
   const cards = [
     { title: "Total Users", value: stats?.totalUsers ?? 0 },
@@ -151,35 +233,12 @@ export default function AdminDashboard() {
   const paymentMethodStats = stats?.paymentMethodStats ?? [];
   const sellerStats = stats?.sellerStats ?? [];
 
-  const maxRevenue = Math.max(
-    0,
-    ...monthlyRevenue.map((item) => item.revenue)
-  );
-
-  const maxOrders = Math.max(
-    0,
-    ...monthlyOrders.map((item) => item.orders)
-  );
-
-  const maxProducts = Math.max(
-    0,
-    ...categoryStats.map((item) => item.totalProducts)
-  );
-
-  const maxStatus = Math.max(
-    0,
-    ...orderStatusStats.map((item) => item.count)
-  );
-
-  const maxPayments = Math.max(
-    0,
-    ...paymentMethodStats.map((item) => item.totalTransactions)
-  );
-
-  const maxSellers = Math.max(
-    0,
-    ...sellerStats.map((item) => item.count)
-  );
+  const maxRevenue = Math.max(0, ...monthlyRevenue.map((item) => item.revenue));
+  const maxOrders = Math.max(0, ...monthlyOrders.map((item) => item.orders));
+  const maxProducts = Math.max(0, ...categoryStats.map((item) => item.totalProducts));
+  const maxStatus = Math.max(0, ...orderStatusStats.map((item) => item.count));
+  const maxPayments = Math.max(0, ...paymentMethodStats.map((item) => item.totalTransactions));
+  const maxSellers = Math.max(0, ...sellerStats.map((item) => item.count));
 
   return (
     <main className="min-h-screen bg-slate-50 p-5 sm:p-8">
@@ -194,7 +253,7 @@ export default function AdminDashboard() {
           </h1>
 
           <p className="mt-2 text-slate-500">
-            Monitor marketplace performance and business analytics.
+            Monitor marketplace performance and manage seller applications.
           </p>
         </div>
 
@@ -249,6 +308,127 @@ export default function AdminDashboard() {
               </div>
             </section>
 
+            {/* Seller Applications */}
+            <section className="mt-10 rounded-2xl bg-white p-6 shadow-sm">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-extrabold text-slate-900">
+                    Seller Applications
+                  </h2>
+
+                  <p className="mt-1 text-sm text-slate-500">
+                    Review and manage pending seller applications.
+                  </p>
+                </div>
+
+                <span className="rounded-full bg-amber-100 px-4 py-2 text-sm font-bold text-amber-700">
+                  {applications.length} Pending
+                </span>
+              </div>
+
+              {message && (
+                <div className="mb-5 rounded-lg bg-emerald-50 p-4 text-sm font-medium text-emerald-700">
+                  {message}
+                </div>
+              )}
+
+              {applicationError && (
+                <div className="mb-5 rounded-lg bg-red-50 p-4 text-sm text-red-700">
+                  {applicationError}
+                </div>
+              )}
+
+              {applicationLoading ? (
+                <p className="py-8 text-center text-slate-500">
+                  Loading seller applications...
+                </p>
+              ) : applications.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 p-8 text-center text-slate-500">
+                  No pending seller applications.
+                </p>
+              ) : (
+                <div className="space-y-5">
+                  {applications.map((seller) => (
+                    <div
+                      key={seller._id}
+                      className="rounded-xl border border-slate-200 p-5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                          <h3 className="text-lg font-bold text-slate-900">
+                            {seller.businessName || "Business name not provided"}
+                          </h3>
+
+                          <p className="mt-1 text-sm text-slate-600">
+                            Applicant: {seller.name}
+                          </p>
+
+                          <p className="text-sm text-slate-600">
+                            Email: {seller.email}
+                          </p>
+
+                          <p className="text-sm text-slate-600">
+                            Contact: {seller.businessContact || "Not provided"}
+                          </p>
+                        </div>
+
+                        <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700">
+                          Pending
+                        </span>
+                      </div>
+
+                      <div className="mt-4">
+                        <p className="text-sm font-semibold text-slate-700">
+                          Business Description
+                        </p>
+
+                        <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                          {seller.businessDescription || "No description provided."}
+                        </p>
+                      </div>
+
+                      {seller.sellerApplicationDate && (
+                        <p className="mt-3 text-xs text-slate-400">
+                          Applied:{" "}
+                          {new Date(
+                            seller.sellerApplicationDate
+                          ).toLocaleDateString()}
+                        </p>
+                      )}
+
+                      <div className="mt-5 flex flex-wrap gap-3">
+                        <button
+                          type="button"
+                          disabled={actionLoading !== ""}
+                          onClick={() =>
+                            void handleSellerAction(seller._id, "approve")
+                          }
+                          className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {actionLoading === `${seller._id}-approve`
+                            ? "Approving..."
+                            : "Approve Seller"}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={actionLoading !== ""}
+                          onClick={() =>
+                            void handleSellerAction(seller._id, "reject")
+                          }
+                          className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {actionLoading === `${seller._id}-reject`
+                            ? "Rejecting..."
+                            : "Reject Application"}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
             <section className="mt-10 grid gap-6 lg:grid-cols-2">
               <div className="rounded-2xl bg-white p-6 shadow-sm">
                 <h2 className="mb-6 text-xl font-extrabold text-slate-900">
@@ -267,7 +447,6 @@ export default function AdminDashboard() {
                         label={`${monthName(item.month)} ${item.year}`}
                         value={item.revenue}
                         max={maxRevenue}
-                        suffix=""
                       />
                     ))}
                   </div>
@@ -394,7 +573,11 @@ export default function AdminDashboard() {
                     {sellerStats.map((item) => (
                       <AnalyticsBar
                         key={String(item.approved)}
-                        label={item.approved ? "Approved Sellers" : "Pending Sellers"}
+                        label={
+                          item.approved
+                            ? "Approved Sellers"
+                            : "Pending Sellers"
+                        }
                         value={item.count}
                         max={maxSellers}
                       />

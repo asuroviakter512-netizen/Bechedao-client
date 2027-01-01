@@ -9,10 +9,6 @@ interface Buyer {
   email: string;
 }
 
-interface Seller {
-  name: string;
-}
-
 interface Product {
   _id: string;
   title: string;
@@ -21,16 +17,7 @@ interface Product {
   condition: "new" | "used";
   images: string[];
   location: string;
-  seller?: Seller;
-}
-
-interface DashboardData {
-  buyer: Buyer;
-  totalAvailableProducts: number;
-  totalCategories: number;
-  totalOrders: number;
-  totalWishlist: number;
-  recentProducts: Product[];
+  seller?: { name: string };
 }
 
 interface OrderProduct {
@@ -56,12 +43,19 @@ interface Review {
   comment: string;
   isApproved: boolean;
   createdAt: string;
-  product?: {
-    title: string;
-  };
-  seller?: {
-    name: string;
-  };
+  product?: { title: string };
+  seller?: { name: string };
+}
+
+interface DashboardData {
+  buyer: Buyer;
+  totalAvailableProducts: number;
+  totalCategories: number;
+  totalOrders: number;
+  totalWishlist: number;
+  totalAmountSpent: number;
+  recentProducts: Product[];
+  recentOrders?: Order[];
 }
 
 interface ReviewForm {
@@ -73,10 +67,9 @@ export default function BuyerDashboard() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
-
-  const [reviewForms, setReviewForms] = useState<
-    Record<string, ReviewForm>
-  >({});
+  const [reviewForms, setReviewForms] = useState<Record<string, ReviewForm>>(
+    {}
+  );
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -98,8 +91,14 @@ export default function BuyerDashboard() {
         ]);
 
       setDashboard(dashboardResult.data as DashboardData);
-      setOrders((orderResult.data || []) as Order[]);
-      setReviews((reviewResult.data || []) as Review[]);
+
+      setOrders(
+        Array.isArray(orderResult.data) ? orderResult.data : []
+      );
+
+      setReviews(
+        Array.isArray(reviewResult.data) ? reviewResult.data : []
+      );
     } catch (err) {
       setError(
         err instanceof Error
@@ -127,8 +126,8 @@ export default function BuyerDashboard() {
     setReviewForms((previous) => ({
       ...previous,
       [orderId]: {
-        rating: previous[orderId]?.rating || 5,
-        comment: previous[orderId]?.comment || "",
+        rating: previous[orderId]?.rating ?? 5,
+        comment: previous[orderId]?.comment ?? "",
         [field]: value,
       },
     }));
@@ -171,14 +170,14 @@ export default function BuyerDashboard() {
 
       setReviewForms((previous) => ({
         ...previous,
-        [orderId]: {
-          rating: 5,
-          comment: "",
-        },
+        [orderId]: { rating: 5, comment: "" },
       }));
 
       const reviewResult = await apiFetch("/reviews/my-reviews");
-      setReviews((reviewResult.data || []) as Review[]);
+
+      setReviews(
+        Array.isArray(reviewResult.data) ? reviewResult.data : []
+      );
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : "Failed to submit review."
@@ -202,9 +201,7 @@ export default function BuyerDashboard() {
 
       const result = await apiFetch(
         `/reviews/my-reviews/${reviewId}`,
-        {
-          method: "DELETE",
-        }
+        { method: "DELETE" }
       );
 
       setReviews((previous) =>
@@ -238,9 +235,11 @@ export default function BuyerDashboard() {
           <h1 className="text-2xl font-bold text-gray-900">
             Buyer Dashboard
           </h1>
+
           <p className="mt-4 text-red-600">{error}</p>
+
           <button
-            onClick={loadDashboard}
+            onClick={() => void loadDashboard()}
             className="mt-5 rounded-lg bg-pink-600 px-5 py-2.5 text-white hover:bg-pink-700"
           >
             Try Again
@@ -259,19 +258,25 @@ export default function BuyerDashboard() {
   const stats = [
     {
       label: "Available Products",
-      value: dashboard.totalAvailableProducts,
+      value: dashboard.totalAvailableProducts ?? 0,
     },
     {
       label: "Categories",
-      value: dashboard.totalCategories,
+      value: dashboard.totalCategories ?? 0,
     },
     {
       label: "My Orders",
-      value: dashboard.totalOrders,
+      value: dashboard.totalOrders ?? orders.length,
     },
     {
       label: "My Wishlist",
-      value: dashboard.totalWishlist,
+      value: dashboard.totalWishlist ?? 0,
+    },
+    {
+      label: "Total Amount Spent",
+      value: `৳${Number(
+        dashboard.totalAmountSpent || 0
+      ).toLocaleString("en-BD")}`,
     },
   ];
 
@@ -283,16 +288,18 @@ export default function BuyerDashboard() {
             <p className="font-medium text-pink-600">
               Bechedaw Marketplace
             </p>
+
             <h1 className="mt-2 text-3xl font-bold text-gray-900">
               Buyer Dashboard
             </h1>
+
             <p className="mt-2 text-gray-500">
-              Welcome back, {dashboard.buyer.name}!
+              Welcome back, {dashboard.buyer?.name || "Buyer"}!
             </p>
           </div>
 
           <button
-            onClick={loadDashboard}
+            onClick={() => void loadDashboard()}
             className="rounded-lg bg-pink-600 px-5 py-2.5 text-white hover:bg-pink-700"
           >
             Refresh Dashboard
@@ -311,14 +318,15 @@ export default function BuyerDashboard() {
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mb-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {stats.map((stat) => (
             <div
               key={stat.label}
               className="rounded-xl bg-white p-6 shadow-sm"
             >
               <p className="text-sm text-gray-500">{stat.label}</p>
-              <p className="mt-3 text-3xl font-bold text-gray-900">
+
+              <p className="mt-3 text-2xl font-bold text-gray-900">
                 {stat.value}
               </p>
             </div>
@@ -332,11 +340,13 @@ export default function BuyerDashboard() {
 
           <div className="mt-4 space-y-2 text-gray-600">
             <p>
-              <strong>Name:</strong> {dashboard.buyer.name}
+              <strong>Name:</strong> {dashboard.buyer?.name || "N/A"}
             </p>
+
             <p>
-              <strong>Email:</strong> {dashboard.buyer.email}
+              <strong>Email:</strong> {dashboard.buyer?.email || "N/A"}
             </p>
+
             <p>
               <strong>Role:</strong> Buyer
             </p>
@@ -348,6 +358,7 @@ export default function BuyerDashboard() {
             <h2 className="text-2xl font-bold text-gray-900">
               My Orders & Reviews
             </h2>
+
             <p className="mt-1 text-gray-500">
               Review products after your order has been delivered and paid.
             </p>
@@ -366,6 +377,7 @@ export default function BuyerDashboard() {
                     : null;
 
                 const alreadyReviewed = reviewedOrderIds.has(order._id);
+
                 const canReview =
                   order.status === "delivered" &&
                   order.paymentStatus === "paid";
@@ -391,7 +403,7 @@ export default function BuyerDashboard() {
                         </p>
 
                         <p className="mt-2 font-semibold text-pink-600">
-                          ৳{Number(order.totalAmount).toLocaleString("en-BD")}
+                          ৳{Number(order.totalAmount || 0).toLocaleString("en-BD")}
                         </p>
                       </div>
 
@@ -496,6 +508,7 @@ export default function BuyerDashboard() {
             <h2 className="text-2xl font-bold text-gray-900">
               My Reviews
             </h2>
+
             <p className="mt-1 text-gray-500">
               Manage your submitted product reviews.
             </p>
@@ -519,9 +532,11 @@ export default function BuyerDashboard() {
                       </h3>
 
                       <div className="mt-2 text-xl text-yellow-400">
-                        {"★".repeat(review.rating)}
+                        {"★".repeat(Math.max(0, Math.min(5, review.rating)))}
                         <span className="text-gray-300">
-                          {"★".repeat(5 - review.rating)}
+                          {"★".repeat(
+                            5 - Math.max(0, Math.min(5, review.rating))
+                          )}
                         </span>
                       </div>
 
@@ -569,12 +584,13 @@ export default function BuyerDashboard() {
             <h2 className="text-2xl font-bold text-gray-900">
               Latest Products
             </h2>
+
             <p className="mt-1 text-gray-500">
               Explore the latest available marketplace products.
             </p>
           </div>
 
-          {dashboard.recentProducts.length === 0 ? (
+          {!dashboard.recentProducts?.length ? (
             <div className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">
               No products available yet.
             </div>
@@ -603,7 +619,7 @@ export default function BuyerDashboard() {
                     </h3>
 
                     <p className="mt-2 text-xl font-bold text-pink-600">
-                      ৳{product.price.toLocaleString("en-BD")}
+                      ৳{Number(product.price || 0).toLocaleString("en-BD")}
                     </p>
 
                     <p className="mt-2 text-sm text-gray-500">

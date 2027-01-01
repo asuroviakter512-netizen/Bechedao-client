@@ -67,29 +67,12 @@ function ProductContent() {
           params.set("limit", "12");
           params.set("sort", sort);
 
-          if (search.trim()) {
-            params.set("search", search.trim());
-          }
-
-          if (selectedCategory) {
-            params.set("category", selectedCategory);
-          }
-
-          if (condition) {
-            params.set("condition", condition);
-          }
-
-          if (location.trim()) {
-            params.set("location", location.trim());
-          }
-
-          if (minPrice !== "") {
-            params.set("minPrice", minPrice);
-          }
-
-          if (maxPrice !== "") {
-            params.set("maxPrice", maxPrice);
-          }
+          if (search.trim()) params.set("search", search.trim());
+          if (selectedCategory) params.set("category", selectedCategory);
+          if (condition) params.set("condition", condition);
+          if (location.trim()) params.set("location", location.trim());
+          if (minPrice !== "") params.set("minPrice", minPrice);
+          if (maxPrice !== "") params.set("maxPrice", maxPrice);
 
           const result = await publicApiFetch(
             `/products?${params.toString()}`
@@ -154,22 +137,16 @@ function ProductContent() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <header className="border-b bg-white">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
-          <Link href="/" className="text-3xl font-black text-[#102a43]">
-            Bechedaw<span className="text-emerald-500">.</span>
-          </Link>
+      <section className="mx-auto max-w-7xl px-5 pt-6 pb-12">
 
-          <Link
-            href="/"
-            className="rounded-lg bg-slate-100 px-5 py-3 font-bold text-slate-700 transition hover:bg-emerald-50"
-          >
-            Back to Home
-          </Link>
-        </nav>
-      </header>
+        {/* BACK TO HOME */}
+        <Link
+          href="/"
+          className="mb-7 inline-flex items-center gap-2 rounded-xl border border-emerald-600 bg-white px-5 py-3 text-sm font-bold text-emerald-700 shadow-sm transition hover:bg-emerald-600 hover:text-white"
+        >
+          ← Back to Home
+        </Link>
 
-      <section className="mx-auto max-w-7xl px-5 py-12">
         <p className="font-bold text-emerald-600">
           EXPLORE MARKETPLACE
         </p>
@@ -182,7 +159,7 @@ function ProductContent() {
           Discover quality products from verified sellers.
         </p>
 
-        <div className="mt-10 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
+        <div className="mt-8 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
           <h2 className="mb-5 text-xl font-extrabold text-[#102a43]">
             Find Your Products
           </h2>
@@ -443,10 +420,6 @@ function ProductContent() {
           </>
         )}
       </section>
-
-      <footer className="bg-[#102a43] px-5 py-8 text-center text-sm text-slate-400">
-        © 2026 Bechedaw. All rights reserved.
-      </footer>
     </main>
   );
 }

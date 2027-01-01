@@ -117,7 +117,11 @@ async function getFeaturedProducts(): Promise<Product[]> {
 
 function FeaturedProductCard({ product }: { product: Product }) {
   return (
-    <article className="group overflow-hidden rounded-2xl border border-slate-100 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+    <Link
+      href={`/product/${product._id}`}
+      aria-label={`View details for ${product.title}`}
+      className="group block overflow-hidden rounded-2xl border border-slate-100 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+    >
       <div className="relative h-56 overflow-hidden bg-slate-100">
         <div
           role="img"
@@ -150,14 +154,11 @@ function FeaturedProductCard({ product }: { product: Product }) {
           📍 {product.location}
         </p>
 
-        <Link
-          href={`/product/${product._id}`}
-          className="mt-4 block w-full rounded-xl border border-emerald-600 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-600 hover:text-white"
-        >
+        <span className="mt-4 block w-full rounded-xl border border-emerald-600 py-3 text-center text-sm font-bold text-emerald-700 transition group-hover:bg-emerald-600 group-hover:text-white">
           View Details →
-        </Link>
+        </span>
       </div>
-    </article>
+    </Link>
   );
 }
 
@@ -383,10 +384,7 @@ async function HomeContent() {
             >
               <option value="">All Categories</option>
               {categories.map((category) => (
-                <option
-                  key={category.name}
-                  value={category.value}
-                >
+                <option key={category.name} value={category.value}>
                   {category.name}
                 </option>
               ))}
@@ -433,6 +431,7 @@ async function HomeContent() {
             <Link
               key={category.name}
               href={`/product?category=${encodeURIComponent(category.value)}`}
+              aria-label={`Explore ${category.name} products`}
               className="group relative h-56 overflow-hidden rounded-2xl bg-slate-200 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
               <div
